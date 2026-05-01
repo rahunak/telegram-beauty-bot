@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CLIENT
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id         String   @id @default(uuid()) @db.Uuid
+  telegramId String   @unique
+  username   String?
+  phone      String?
+  role       UserRole @default(CLIENT)
+  createdAt  DateTime @default(now())
+  bookings   Booking[]
+}
+
+model Service {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  price       Decimal   @db.Decimal(10, 2)
+  duration    Int       // duration in minutes
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+}
+
+model Booking {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @db.Uuid
+  user        User          @relation(fields: [userId], references: [id])
+  serviceId   String        @db.Uuid
+  service     Service       @relation(fields: [serviceId], references: [id])
+  dateTime    DateTime
+  notes       String?
+  status      BookingStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  telegramId   String   @unique
+  sessionData  Json
+  updatedAt    DateTime @updatedAt
+}
